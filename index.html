@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brainy Rocket – a space learning game for kids 8–11</title>
+<meta name="description" content="Brainy Rocket turns maths, English, science and GK practice into a space arcade game. No ads, no game over, parent reports. For kids aged 8–11.">
+<meta property="og:title" content="Brainy Rocket – blast asteroids, grow your brain">
+<meta property="og:description" content="A space learning game for kids 8–11. No ads, no game over, made in India.">
+<meta property="og:image" content="https://brainyrocket.app/share.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{background:url(bg_home.webp) center/cover;border-bottom:4px solid var(--navy)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:20px 0 56px}
+.hero h1{font-size:clamp(44px,7vw,72px);color:var(--gold)}
+.hero p.lead{font-size:clamp(18px,2.2vw,21px);max-width:34em;margin:14px 0 22px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero .note{color:var(--dim);font-size:15px;margin-top:10px}
+.stage{position:relative;aspect-ratio:1/1;max-width:460px;justify-self:center;width:100%}
+.stage img{position:absolute;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.stage .bolt{width:52%;left:2%;bottom:4%;animation:bob 3s ease-in-out infinite}
+.stage .rocket{width:30%;right:10%;top:8%;animation:fly 4s ease-in-out infinite}
+.stage .p1{width:30%;right:0;bottom:6%;animation:flt 6s ease-in-out infinite}
+.stage .p2{width:22%;left:8%;top:6%;animation:flt 7s ease-in-out infinite reverse}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+@keyframes fly{50%{transform:translate(-8px,-16px) rotate(4deg)}}
+@keyframes flt{50%{transform:translateY(-9px) rotate(5deg)}}
+section{padding:56px 0}
+.sec-title{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}
+.sub{color:var(--dim);max-width:40em;margin:0 0 26px}
+.planets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.planet{text-align:center}
+.planet img{width:min(150px,100%);animation:flt 6s ease-in-out infinite}
+.planet:nth-child(2) img{animation-delay:-1s}.planet:nth-child(3) img{animation-delay:-2s}.planet:nth-child(4) img{animation-delay:-3s}.planet:nth-child(5) img{animation-delay:-4s}
+.planet h3{font-size:20px;margin-top:6px}
+.planet p{margin:2px 0 0;color:var(--dim);font-size:15px;line-height:1.35}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.feat .panel{display:flex;flex-direction:column;gap:6px}
+.feat img{width:52px}
+.feat h3{font-size:22px}
+.feat p{margin:0;color:var(--dim)}
+.parents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.parents ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.parents li{display:flex;gap:10px;align-items:flex-start;font-size:18px}
+.parents li b{color:var(--mint);font-size:20px;line-height:1.4}
+.price{text-align:center}
+.price .panel{max-width:620px;margin:0 auto}
+.price big{display:block;font-size:56px;font-weight:800;color:var(--gold);line-height:1}
+@media(max-width:860px){.hero .grid,.parents{grid-template-columns:1fr}.stage{max-width:340px;order:-1}.planets{grid-template-columns:repeat(3,minmax(0,1fr))}.feat{grid-template-columns:1fr}}
+@media(max-width:480px){.planets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <nav><a class="brand" href="/"><img src="icon.png" alt="">Brainy Rocket</a>
+   <div class="links"><a href="#planets">Planets</a><a href="#parents">For parents</a><a href="privacy.html">Privacy</a></div></nav>
+  <div class="grid">
+   <div>
+    <h1 class="outline">Blast asteroids.<br>Grow your brain.</h1>
+    <p class="lead">Brainy Rocket turns maths, English, science and GK practice into a space arcade game for kids aged 8–11. Kids blast the right answer, learn from every miss, and want to play again tomorrow.</p>
+    <div class="cta"><span class="btn" aria-disabled="true">Coming soon on Google Play</span></div>
+    <p class="note">No ads. No game over. Made in India.</p>
+   </div>
+   <div class="stage" aria-hidden="true">
+    <img class="p2" src="planet_words.webp" alt=""><img class="rocket" src="rocket_classic.webp" alt="">
+    <img class="p1" src="planet_numbers.webp" alt=""><img class="bolt" src="bolt_wave.webp" alt="">
+   </div>
+  </div>
+ </div>
+</header>
+
+<section id="planets">
+ <div class="wrap">
+  <h2 class="sec-title">Five planets to explore</h2>
+  <p class="sub">Every planet has its own levels and a boss battle at the end, with questions pitched for Classes 3 to 6.</p>
+  <div class="planets">
+   <div class="planet"><img src="planet_numbers.webp" alt=""><h3>Number Nebula</h3><p>Tables, division, fractions</p></div>
+   <div class="planet"><img src="planet_words.webp" alt=""><h3>Word Warp</h3><p>Spelling, synonyms, opposites</p></div>
+   <div class="planet"><img src="planet_logic.webp" alt=""><h3>Pattern Pulsar</h3><p>Sequences and puzzles</p></div>
+   <div class="planet"><img src="planet_science.webp" alt=""><h3>Science Saturn</h3><p>Space, body, nature</p></div>
+   <div class="planet"><img src="planet_earth.webp" alt=""><h3>Planet Explorer</h3><p>India and world GK</p></div>
+  </div>
+ </div>
+</section>
+
+<section style="background:rgba(10,14,52,.6)">
+ <div class="wrap">
+  <h2 class="sec-title">Made to feel good</h2>
+  <p class="sub">Children learn best when they feel safe to make mistakes. So we built the game that way.</p>
+  <div class="feat">
+   <div class="panel"><img src="icon_star_on.webp" alt=""><h3>No game over, ever</h3><p>A wrong answer shows the right one with a cheer from Bolt the robot. Every level ends with a list of what your child learned.</p></div>
+   <div class="panel"><img src="icon_flame.webp" alt=""><h3>A daily learning habit</h3><p>A daily mission and a small brain goal bring kids back for a few focused minutes every day.</p></div>
+   <div class="panel"><img src="icon_gem.webp" alt=""><h3>Rewards they earn</h3><p>Crystals from learning unlock rockets and space pets. Nothing in the game shop costs real money.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="parents">
+ <div class="wrap parents">
+  <img src="bolt_thumbs.webp" alt="Bolt the robot giving a thumbs up" style="max-width:320px;justify-self:center">
+  <div>
+   <h2 class="sec-title">For parents</h2>
+   <p class="sub">A protected Parent Zone shows what your child is learning and lets you set healthy limits.</p>
+   <ul>
+    <li><b>✓</b><span>Minutes played, accuracy by subject, strengths and topics to practise</span></li>
+    <li><b>✓</b><span>Daily play-time limit and game speed settings</span></li>
+    <li><b>✓</b><span>Up to 4 player profiles per family, backed up to your parent account</span></li>
+    <li><b>✓</b><span>No ads, no chat, no strangers. We only store a nickname for each child</span></li>
+    <li><b>✓</b><span>Delete your account and all data at any time</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="price">
+ <div class="wrap">
+  <div class="panel">
+   <h2 class="sec-title">Try it free</h2>
+   <p>The whole maths planet and the first level of every other planet are free. Unlock everything with one small purchase.</p>
+   <big>₹149</big><p class="note" style="color:var(--dim);margin:6px 0 0">One time. No subscription.</p>
+  </div>
+ </div>
+</section>
+
+<footer><div class="wrap"><span>© 2026 Brainy Rocket</span><span><a href="privacy.html">Privacy policy</a> · <a href="delete-account.html">Delete your account</a> · <a href="mailto:hello@brainyrocket.app">hello@brainyrocket.app</a></span></div></footer>
+</body>
+</html>
