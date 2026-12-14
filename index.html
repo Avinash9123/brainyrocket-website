@@ -32,10 +32,10 @@ section{padding:56px 0}
 .sec-title{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}
 .sub{color:var(--dim);max-width:40em;margin:0 0 26px}
 .planets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.planet{text-align:center}
-.planet img{width:min(150px,100%);animation:flt 6s ease-in-out infinite}
+.planet{text-align:center;display:flex;flex-direction:column;align-items:center}
+.planet img{width:min(150px,100%);aspect-ratio:1/1;object-fit:contain;display:block;animation:flt 6s ease-in-out infinite}
 .planet:nth-child(2) img{animation-delay:-1s}.planet:nth-child(3) img{animation-delay:-2s}.planet:nth-child(4) img{animation-delay:-3s}.planet:nth-child(5) img{animation-delay:-4s}
-.planet h3{font-size:20px;margin-top:6px}
+.planet h3{font-size:20px;margin-top:8px;line-height:1.15}
 .planet p{margin:2px 0 0;color:var(--dim);font-size:15px;line-height:1.35}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .feat .panel{display:flex;flex-direction:column;gap:6px}
@@ -48,8 +48,8 @@ section{padding:56px 0}
 .parents li b{color:var(--mint);font-size:20px;line-height:1.4}
 .price{text-align:center}
 .price .panel{max-width:620px;margin:0 auto}
-@media(max-width:860px){.hero .grid,.parents{grid-template-columns:1fr}.stage{max-width:340px;order:-1}.planets{grid-template-columns:repeat(3,minmax(0,1fr))}.feat{grid-template-columns:1fr}}
-@media(max-width:480px){.planets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .grid,.parents{grid-template-columns:1fr}.stage{max-width:340px;order:-1}.planets{display:flex;flex-wrap:wrap;justify-content:center;column-gap:14px;row-gap:22px}.planet{width:calc((100% - 28px)/3)}.feat{grid-template-columns:1fr}}
+@media(max-width:480px){.planet{width:calc((100% - 14px)/2)}}
 </style>
 </head>
 <body>
