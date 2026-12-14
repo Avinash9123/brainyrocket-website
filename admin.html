@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brainy Rocket – Owner dashboard</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0b0f3a;--panel:#151c55;--line:#2a3480;--ink:#fff;--dim:#aab2ee;--gold:#ffc93c;--bar:#5b8cff;--bar2:#3dbb8a;--warn:#ff8a65}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header img{width:40px;border-radius:10px}
+h1{font-size:22px;margin:0;flex:1}
+h2{font-size:16px;margin:0 0 10px;color:var(--gold)}
+.muted{color:var(--dim);font-size:13px}
+select,button,input{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0f1548;color:var(--ink);padding:8px 12px}
+button{background:var(--gold);color:#2b1d00;border:0;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile b{display:block;font-size:28px;line-height:1.1;margin-top:4px}
+.tile span{color:var(--dim);font-size:13px}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.yes{background:#1f6f4f;color:#d6ffec}.pill.no{background:#2a3480;color:var(--dim)}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#111;border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;white-space:nowrap}
+.fbar{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.fbar .t{height:14px;background:#0f1548;border-radius:4px;overflow:hidden}
+.fbar .t i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.fbar .n{text-align:right;font-variant-numeric:tabular-nums}
+#login{max-width:380px;margin:12vh auto;text-align:center}
+#login input{width:100%;margin:10px 0;text-align:center;font-size:17px}
+#login button{width:100%}
+.err{color:var(--warn);min-height:22px;font-size:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="login" class="card hidden">
+  <img src="icon.png" alt="" width="64" style="border-radius:14px">
+  <h1 style="margin:8px 0">Owner dashboard</h1>
+  <p class="muted">Only the Brainy Rocket owner can sign in. We'll email you a 6-digit code.</p>
+  <div id="step1">
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <button id="send">Email me a code</button>
+  </div>
+  <div id="step2" class="hidden">
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+    <button id="verify">Open dashboard</button>
+    <p class="muted"><a href="#" id="back" style="color:var(--dim)">Use a different email</a></p>
+  </div>
+  <p class="err" id="lerr"></p>
+</section>
+
+<section id="dash" class="hidden">
+  <header>
+    <img src="icon.png" alt="">
+    <h1>Brainy Rocket · Owner dashboard</h1>
+    <select id="days" aria-label="Date range">
+      <option value="1">Today</option><option value="7">Last 7 days</option>
+      <option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+    </select>
+    <button id="refresh" class="ghost">Refresh</button>
+    <button id="logout" class="ghost">Sign out</button>
+  </header>
+  <p class="muted" id="updated"></p>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid two">
+    <div class="card"><h2>Players per day</h2><p class="muted">Devices that opened the game (India time)</p><div class="chart" id="c_players"></div></div>
+    <div class="card"><h2>Website visitors per day</h2><p class="muted">Unique browsers on brainyrocket.online</p><div class="chart" id="c_visitors"></div></div>
+  </div>
+
+  <div class="grid two">
+    <div class="card"><h2>Funnel</h2><p class="muted">Unique devices in the selected range, each step</p><div id="funnel"></div></div>
+    <div class="card"><h2>Where visitors came from</h2><div class="scroll"><table id="t_sources"></table></div>
+      <h2 style="margin-top:16px">Countries</h2><div class="scroll"><table id="t_countries"></table></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px"><h2>Parent sign-ups</h2><p class="muted">Newest first. Emails are private: don't share this page.</p>
+    <div class="scroll"><table id="t_signups"></table></div></div>
+
+  <div class="grid two">
+    <div class="card"><h2>Planets</h2><div class="scroll"><table id="t_planets"></table></div>
+      <h2 style="margin-top:16px">Hardest and most played levels</h2><div class="scroll"><table id="t_levels"></table></div></div>
+    <div class="card"><h2>Top website pages</h2><div class="scroll"><table id="t_pages"></table></div>
+      <h2 style="margin-top:16px">Daily numbers</h2><div class="scroll"><table id="t_daily"></table></div></div>
+  </div>
+</section>
+
+</div>
+<script>
+const API = 'https://brainy-rocket-api.brainyrocket.workers.dev';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n ?? 0).toLocaleString('en-IN');
+const dt = t => t ? new Date(t * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+let token = null;
+try { token = localStorage.getItem('br_admin'); } catch (e) {}
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { signOut(); throw new Error('Please sign in again.'); }
+  if (!r.ok) throw new Error(j.message || 'Something went wrong.');
+  return j;
+}
+function show(id) { for (const s of ['login', 'dash']) $(s).classList.toggle('hidden', s !== id); }
+function signOut() { token = null; try { localStorage.removeItem('br_admin'); } catch (e) {} show('login'); }
+
+$('send').onclick = async () => {
+  $('lerr').textContent = '';
+  try { await api('/admin/start', { method: 'POST', body: JSON.stringify({ email: $('email').value }) });
+    $('step1').classList.add('hidden'); $('step2').classList.remove('hidden'); $('code').focus();
+    $('lerr').textContent = 'If this email belongs to the owner, a code is on its way.';
+  } catch (e) { $('lerr').textContent = e.message; }
+};
+$('verify').onclick = async () => {
+  $('lerr').textContent = '';
+  try { const j = await api('/admin/verify', { method: 'POST', body: JSON.stringify({ email: $('email').value, code: $('code').value }) });
+    token = j.token; try { localStorage.setItem('br_admin', token); } catch (e) {} load();
+  } catch (e) { $('lerr').textContent = e.message; }
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('verify').click(); });
+$('email').addEventListener('keydown', e => { if (e.key === 'Enter') $('send').click(); });
+$('back').onclick = e => { e.preventDefault(); $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); };
+$('logout').onclick = signOut;
+$('refresh').onclick = () => load();
+$('days').onchange = () => load();
+
+function table(el, cols, rows, empty = 'No data yet') {
+  if (!rows.length) { $(el).innerHTML = `<tr><td class="muted">${empty}</td></tr>`; return; }
+  $(el).innerHTML = '<tr>' + cols.map(c => `<th class="${c.num ? 'num' : ''}">${c.h}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + cols.map(c => `<td class="${c.num ? 'num' : ''}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join('') + '</tr>').join('');
+}
+
+function fillDays(daily, days) {
+  const byDay = Object.fromEntries(daily.map(d => [d.day, d]));
+  const out = [];
+  const nowIst = new Date(Date.now() + 19800000);
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(nowIst - i * 86400000).toISOString().slice(0, 10);
+    out.push(byDay[d] || { day: d });
+  }
+  return out;
+}
+
+function bars(el, data, key, color, label) {
+  const W = 560, H = 190, pl = 34, pb = 24, pt = 10;
+  const max = Math.max(1, ...data.map(d => d[key] || 0));
+  const nice = max <= 5 ? 5 : Math.ceil(max / 5) * 5;
+  const bw = (W - pl - 8) / data.length;
+  const y = v => pt + (H - pt - pb) * (1 - v / nice);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = nice * i / 4, yy = y(v);
+    g += `<line x1="${pl}" x2="${W - 4}" y1="${yy}" y2="${yy}" stroke="#2a3480" stroke-width="1"/><text x="${pl - 6}" y="${yy + 4}" fill="#aab2ee" font-size="11" text-anchor="end">${Math.round(v)}</text>`; }
+  data.forEach((d, i) => {
+    const v = d[key] || 0, x = pl + i * bw + Math.max(1, bw * 0.15), w = Math.max(2, bw * 0.7), top = y(v), h = (H - pb) - top;
+    if (v > 0) g += `<path d="M${x},${H - pb} V${top + Math.min(4, h)} q0,-${Math.min(4, h)} ${Math.min(4, w / 2)},-${Math.min(4, h)} H${x + w - Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} V${H - pb} Z" fill="${color}"/>`;
+    g += `<rect x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent" data-i="${i}"/>`;
+    if (data.length <= 16 || i % Math.ceil(data.length / 10) === 0) g += `<text x="${pl + i * bw + bw / 2}" y="${H - 6}" fill="#aab2ee" font-size="10" text-anchor="middle">${d.day.slice(8)}/${d.day.slice(5, 7)}</text>`;
+  });
+  $(el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${g}</svg><div class="tip"></div>`;
+  const tip = $(el).querySelector('.tip');
+  $(el).querySelectorAll('rect[data-i]').forEach(r => {
+    r.addEventListener('mousemove', e => { const d = data[+r.dataset.i]; tip.style.display = 'block';
+      tip.innerHTML = `<b>${fmt(d[key] || 0)}</b> ${label}<br>${new Date(d.day).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      const b = $(el).getBoundingClientRect(); tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 140) + 'px'; tip.style.top = (e.clientY - b.top - 10) + 'px'; });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+
+const STEPS = [['page_view', 'Visited website'], ['play_click', 'Clicked “Play”'], ['app_open', 'Opened the game'], ['level_start', 'Started a level'],
+  ['level_end', 'Finished a level'], ['signup_start', 'Started sign-up'], ['signup_complete', 'Created account'], ['unlock_view', 'Saw unlock screen'],
+  ['purchase_start', 'Started payment'], ['purchase_success', 'Paid']];
+
+async function load() {
+  show('dash');
+  const days = +$('days').value;
+  let s;
+  try { s = await api('/admin/stats?days=' + days); } catch (e) { $('updated').textContent = e.message; return; }
+  $('updated').textContent = 'Updated ' + dt(s.generatedAt) + ' · numbers refresh when you reload';
+  const t = s.totals, r = s.retention || {};
+  const sum = k => s.daily.reduce((a, d) => a + (d[k] || 0), 0);
+  const tiles = [
+    ['Parent accounts', fmt(t.users), `${fmt(t.newUsers)} new in range`],
+    ['Unlocked (paid)', fmt(t.premium), `₹${fmt(t.revenueRupees)} revenue all-time`],
+    ['Players today', fmt(t.playersToday), 'devices in the game'],
+    ['Visitors today', fmt(t.visitorsToday), 'on the website'],
+    ['Levels played', fmt(sum('levels_played')), 'in range'],
+    ['Came back next day', r.cohort ? Math.round(100 * r.d1 / r.cohort) + '%' : '–', r.cohort ? `of ${fmt(r.cohort)} new players` : 'needs a few days of data'],
+    ['Came back in 7 days', r.cohort ? Math.round(100 * r.d7 / r.cohort) + '%' : '–', 'new players in range'],
+  ];
+  $('tiles').innerHTML = tiles.map(([h, v, n]) => `<div class="tile"><span>${h}</span><b>${v}</b><span>${n}</span></div>`).join('');
+  const series = fillDays(s.daily, days === 1 ? 7 : days);
+  bars('c_players', series, 'players', 'var(--bar)', 'players');
+  bars('c_visitors', series, 'visitors', 'var(--bar2)', 'visitors');
+  const top = Math.max(1, ...STEPS.map(([k]) => s.funnel[k] || 0));
+  $('funnel').innerHTML = STEPS.map(([k, label]) => { const n = s.funnel[k] || 0;
+    return `<div class="fbar"><span>${label}</span><span class="t"><i style="width:${(100 * n / top).toFixed(1)}%"></i></span><span class="n">${fmt(n)}</span></div>`; }).join('');
+  table('t_sources', [{ h: 'Source', k: 'src' }, { h: 'Visitors', k: 'visitors', num: 1 }], s.sources);
+  table('t_countries', [{ h: 'Country', k: 'country' }, { h: 'Devices', k: 'devices', num: 1 }], s.countries);
+  table('t_signups', [
+    { h: 'Parent email', k: 'email' }, { h: 'Signed up', f: u => dt(u.created_at) }, { h: 'Last sign-in', f: u => dt(u.last_login_at) },
+    { h: 'Progress saved', f: u => dt(u.synced_at) }, { h: 'Unlocked', f: u => u.premium ? `<span class="pill yes">Paid ${u.premium_at ? dt(u.premium_at) : ''}</span>` : '<span class="pill no">Free</span>' },
+  ], s.signups, 'No parent accounts yet');
+  table('t_planets', [{ h: 'Planet', k: 'planet' }, { h: 'Levels finished', k: 'plays', num: 1 }, { h: 'Players', k: 'players', num: 1 }], s.planets);
+  table('t_levels', [{ h: 'Planet', k: 'planet' }, { h: 'Level', k: 'level', num: 1 }, { h: 'Plays', k: 'plays', num: 1 },
+    { h: 'Avg accuracy', f: l => l.accuracy == null ? '–' : l.accuracy + '%', num: 1 }, { h: 'Avg stars', k: 'stars', num: 1 }, { h: 'Avg time', f: l => l.duration_s == null ? '–' : l.duration_s + 's', num: 1 }],
+    [...s.levels].sort((a, b) => (a.accuracy ?? 999) - (b.accuracy ?? 999)));
+  table('t_pages', [{ h: 'Page', k: 'path' }, { h: 'Views', k: 'views', num: 1 }, { h: 'Visitors', k: 'visitors', num: 1 }], s.pages);
+  table('t_daily', [{ h: 'Day', k: 'day' }, { h: 'Players', k: 'players', num: 1 }, { h: 'Visitors', k: 'visitors', num: 1 }, { h: 'Levels', k: 'levels_played', num: 1 },
+    { h: 'Sign-ups', k: 'signups', num: 1 }, { h: 'Paid', k: 'purchases', num: 1 }], [...s.daily].reverse());
+}
+
+if (token) load(); else show('login');
+</script>
+</body>
+</html>
