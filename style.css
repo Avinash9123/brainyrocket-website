@@ -29,3 +29,35 @@ footer a{color:var(--dim)}
 .doc h2{font-size:22px;margin:22px 0 6px;color:var(--gold)}
 .doc ul{padding-left:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* SEO landing pages */
+.hero.small{background:url(bg_home.webp) center/cover;border-bottom:4px solid var(--navy)}
+.hero.small .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:10px;padding-bottom:46px}
+.hero.small h1{font-size:clamp(36px,5.5vw,58px);color:#fff}
+.hero.small h1 span{color:var(--gold)}
+.hero.small .lead{font-size:clamp(17px,2vw,20px);max-width:34em;margin:14px 0 22px}
+.hero.small .note{color:var(--dim);font-size:15px;margin-top:10px}
+.hero-planet{width:min(300px,70%);height:auto;justify-self:center;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@media (max-width:720px){.hero.small .grid{grid-template-columns:1fr}.hero-planet{width:180px;order:-1}}
+main section,section.alt{padding:44px 0}
+section.alt{background:rgba(10,14,52,.6)}
+.narrow{max-width:820px}
+.sec-title{font-size:clamp(28px,4vw,40px);color:var(--gold);margin-bottom:10px}
+.sub{color:var(--dim)}
+.ticks{list-style:none;padding:0;margin:14px 0}
+.ticks li{padding:6px 0 6px 32px;position:relative}
+.ticks li::before{content:"✓";position:absolute;left:0;color:var(--mint);font-weight:800}
+.qa{padding-left:28px;margin:16px 0 26px}
+.qa li{margin:0 0 12px;padding:12px 16px;background:rgba(24,32,94,.85);border:2px solid rgba(255,201,60,.4);border-radius:16px}
+.qa .q{font-weight:700}
+.qa details{margin-top:4px}
+.qa summary,.faq summary{cursor:pointer;color:var(--sky);font-weight:700}
+.qa b{color:var(--mint)}
+.faq{background:rgba(24,32,94,.85);border:2px solid rgba(255,201,60,.4);border-radius:16px;padding:12px 18px;margin:0 0 12px}
+.faq summary{color:#fff;font-size:19px}
+.faq p{margin:8px 0 2px;color:var(--dim)}
+.links-list{columns:2;padding-left:20px}
+@media (max-width:560px){.links-list{columns:1}}
+.kicker{display:block;font-size:clamp(17px,2.3vw,22px);color:#fff;-webkit-text-stroke:0;letter-spacing:.02em;margin-bottom:8px}
+a.planet{color:inherit;text-decoration:none}
+a.planet:hover h3{color:var(--gold)}
