@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start playing Brainy Rocket: free learning game for kids 8–11</title>
+<meta name="description" content="Create your free parent account in 30 seconds and start Brainy Rocket, the space learning game for maths, English, science and GK. No ads, no chat.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0F3A">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://brainy-rocket-api.brainyrocket.workers.dev" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#0B0F3A;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{background:radial-gradient(ellipse at 50% 20%,#232a7a 0%,#0B0F3A 70%) fixed}
+  main{max-width:440px;margin:0 auto;padding:18px 18px 28px}
+  .top{display:flex;align-items:center;gap:12px}
+  .top img{width:74px;height:86px;flex:none}
+  h1{font-size:23px;line-height:1.2;margin:0;color:#FFC93C}
+  .sub{margin:4px 0 0;color:#C3C9FF;font-size:15px;line-height:1.35}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .pills span{font-size:13px;background:#1B2266;border:1px solid #2E3790;border-radius:999px;padding:4px 10px;color:#E6E9FF}
+  .card{background:#1B2266;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .card h2{font-size:19px;margin:0 0 4px}
+  .card p{margin:0 0 12px;color:#C3C9FF;font-size:14px;line-height:1.4}
+  label.f{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+  input[type=email],input.code{width:100%;font-size:18px;padding:13px 14px;border-radius:12px;border:2px solid #2E3790;background:#0B0F3A;color:#fff;outline:none}
+  input:focus{border-color:#FFC93C}
+  input.code{letter-spacing:10px;text-align:center;font-size:26px;font-weight:700}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 2px;font-size:13.5px;line-height:1.4;color:#E6E9FF}
+  .check input{width:22px;height:22px;flex:none;margin:0;accent-color:#FFC93C}
+  .check a{color:#FFC93C}
+  button.go{width:100%;margin-top:14px;font-size:19px;font-weight:800;padding:15px;border:0;border-radius:14px;background:#FFC93C;color:#0B0F3A;cursor:pointer}
+  button.go:disabled{opacity:.55;cursor:default}
+  .link{background:none;border:0;color:#C3C9FF;text-decoration:underline;font-size:14px;padding:10px 0 0;cursor:pointer}
+  .err{color:#FF8A8A;font-size:14px;margin-top:8px;min-height:0}
+  .hide{display:none}
+  .ready{margin-top:14px;font-size:13px;color:#C3C9FF}
+  .bar{height:8px;border-radius:6px;background:#2E3790;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:#7CE0A5;transition:width .3s}
+  .foot{margin-top:16px;font-size:12px;color:#8F97D9;text-align:center;line-height:1.6}
+  .foot a{color:#8F97D9}
+  .big{font-size:44px;text-align:center;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img src="bolt_wave.webp" alt="Bolt the robot" width="74" height="86">
+    <div>
+      <h1>The learning game kids beg to play</h1>
+      <p class="sub">Maths, English, science and GK as a space adventure, for ages 8–11.</p>
+    </div>
+  </div>
+  <div class="pills"><span>✓ Free to start</span><span>✓ No ads</span><span>✓ No chat</span><span>✓ 5 planets, 50 levels</span></div>
+
+  <!-- Step 1: email -->
+  <form class="card" id="s1" novalidate>
+    <h2>Create your free parent account</h2>
+    <p>Takes 30 seconds. It keeps your child's progress safe and sends you a weekly report.</p>
+    <label class="f" for="email">Parent's email</label>
+    <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+    <label class="check"><input type="checkbox" id="consent"><span>I'm a parent or guardian (18+) and I agree to the <a href="/privacy.html" target="_blank">privacy policy</a> and <a href="/terms.html" target="_blank">terms</a>.</span></label>
+    <button class="go" id="send" type="submit">Email me a code</button>
+    <div class="err" id="e1"></div>
+  </form>
+
+  <!-- Step 2: code -->
+  <form class="card hide" id="s2" novalidate>
+    <h2>Check your email</h2>
+    <p>We sent a 6-digit code to <b id="sentTo"></b>. It can take a minute; look in <b>Promotions</b> or <b>Spam</b> too.</p>
+    <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit code">
+    <button class="go" id="verify" type="submit">Confirm</button>
+    <div class="err" id="e2"></div>
+    <button class="link" id="resend" type="button" disabled>Send a new code (wait 30 s)</button>
+    <button class="link" id="change" type="button">Use a different email</button>
+  </form>
+
+  <!-- Step 3: play -->
+  <div class="card hide" id="s3">
+    <div class="big">🚀</div>
+    <h2 style="text-align:center">You're in!</h2>
+    <p style="text-align:center">Next, add your child's player name and blast off.</p>
+    <button class="go" id="play" type="button">Start playing</button>
+  </div>
+
+  <div class="ready" id="readyBox">Game <span id="readyPct">0</span>% ready<div class="bar"><i id="readyBar"></i></div></div>
+
+  <p class="foot">Brainy Rocket · <a href="/">brainyrocket.online</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a><br>Questions? info@brainyrocket.online</p>
+</main>
+
+<script>
+(function () {
+  var API = 'https://brainy-rocket-api.brainyrocket.workers.dev';
+  var ENGINE = 'https://www.gstatic.com/flutter-canvaskit/243fd893673d44defeb76ee3f6d310a5f386b419/';
+  var SIZE = { main: 3002516, ck: 7315452, ckChromium: 5463539 };
+  var FILES = [["assets/assets/img/bg_home.webp", 19874], ["assets/assets/img/bolt_wave.webp", 61002], ["assets/assets/img/rocket_classic.webp", 21748], ["assets/assets/img/icon_lock.webp", 6532], ["assets/assets/img/icon_star_on.webp", 9406], ["assets/assets/img/icon_gem.webp", 7878], ["assets/assets/img/icon_flame.webp", 7076], ["assets/assets/img/icon_trophy.webp", 9782], ["assets/assets/img/icon_sound_on.webp", 10586], ["assets/assets/img/planet_numbers.webp", 50594], ["assets/assets/img/planet_words.webp", 37380], ["assets/assets/img/planet_logic.webp", 36728], ["assets/assets/img/planet_science.webp", 48092], ["assets/assets/img/planet_earth.webp", 43126], ["assets/assets/fonts/Baloo2-500.ttf", 59004], ["assets/assets/fonts/Baloo2-700.ttf", 58980], ["assets/assets/fonts/Baloo2-800.ttf", 58944]]; // [path under /play/, bytes]: fonts and first pictures
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var utm = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k).slice(0, 60); });
+
+  // ---- the game's device id, shared so the game and this page count as one visitor ----
+  function pref(k) { try { var v = localStorage.getItem('flutter.' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function setPref(k, v) { try { localStorage.setItem('flutter.' + k, JSON.stringify(v)); } catch (e) {} }
+  var anon = pref('brainy_rocket_device_id');
+  if (!anon || !/^[A-Za-z0-9_-]{8,64}$/.test(anon)) {
+    var abc = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', r = crypto.getRandomValues(new Uint8Array(20));
+    anon = 'd_' + Array.prototype.map.call(r, function (b) { return abc[b % abc.length]; }).join('');
+    setPref('brainy_rocket_device_id', anon);
+  }
+  var t0 = Date.now();
+  function track(name, props) {
+    if (navigator.doNotTrack === '1') return;
+    var p = Object.assign({ page: 'start', ms: Date.now() - t0 }, utm, props || {});
+    var body = JSON.stringify({ anonId: anon, source: 'site', events: [{ name: name, ts: Math.floor(Date.now() / 1000), props: p }] });
+    try { if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/events', new Blob([body], { type: 'text/plain' })))) fetch(API + '/events', { method: 'POST', body: body, keepalive: true }); } catch (e) {}
+  }
+  var ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  track('start_view', { ref_host: ref || undefined, mobile: /Mobi|Android/i.test(navigator.userAgent) });
+
+  // Already signed in on this phone? Go straight to the game.
+  if (pref('brainy_rocket_session')) { $('s1').classList.add('hide'); $('s3').classList.remove('hide'); }
+
+  // ---- download the game in the background while the parent signs up ----
+  var got = {}, total = {};
+  var chromium = typeof Intl !== 'undefined' && typeof Intl.v8BreakIterator !== 'undefined' && typeof Intl.Segmenter !== 'undefined' && typeof ImageDecoder !== 'undefined';
+  function show() {
+    var g = 0, t = 0;
+    for (var k in total) { g += Math.min(got[k] || 0, total[k]); t += total[k]; }
+    var p = t ? Math.min(100, Math.floor(100 * g / t)) : 0;
+    $('readyPct').textContent = p; $('readyBar').style.width = p + '%';
+    if (p >= 100) track_once('game_preloaded');
+  }
+  var sent = {};
+  function track_once(n) { if (!sent[n]) { sent[n] = 1; track(n); } }
+  function pull(url, key, size, opts) {
+    total[key] = size;
+    return fetch(url, opts || {}).then(function (r) {
+      if (!r.ok || !r.body) { got[key] = size; show(); return; }
+      var reader = r.body.getReader(), n = 0;
+      return (function pump() { return reader.read().then(function (x) { if (x.done) { got[key] = size; show(); return; } n += x.value.byteLength; got[key] = n; show(); return pump(); }); })();
+    }).catch(function () { got[key] = size; show(); });
+  }
+  var started = false;
+  function preload() {
+    if (started) return; started = true;
+    pull('/play/main.dart.js', 'main', SIZE.main);
+    var dir = chromium ? 'chromium/' : '';
+    pull(ENGINE + dir + 'canvaskit.wasm', 'wasm', chromium ? SIZE.ckChromium : SIZE.ck);
+    fetch(ENGINE + dir + 'canvaskit.js').catch(function () {});
+    ['flutter_bootstrap.js', 'flutter.js', 'manifest.json', 'assets/AssetManifest.bin.json', 'assets/FontManifest.json'].forEach(function (f) { fetch('/play/' + f).catch(function () {}); });
+    FILES.forEach(function (f) { pull('/play/' + f[0], f[0], f[1]); });
+  }
+  // Start once the page itself is on screen, so the form appears first.
+  if (document.readyState === 'complete') setTimeout(preload, 50); else window.addEventListener('load', function () { setTimeout(preload, 50); });
+
+  // ---- sign up ----
+  function call(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong. Please try again.'); return j; }); });
+  }
+  var email = '', resendTimer;
+  function startResendTimer() {
+    var left = 30, b = $('resend');
+    b.disabled = true; clearInterval(resendTimer);
+    resendTimer = setInterval(function () {
+      left--; b.textContent = left > 0 ? 'Send a new code (wait ' + left + ' s)' : 'Send a new code';
+      if (left <= 0) { clearInterval(resendTimer); b.disabled = false; }
+    }, 1000);
+  }
+  function sendCode(again) {
+    $('e1').textContent = ''; $('e2').textContent = '';
+    return call('/auth/start', { email: email, consent: true }).then(function () {
+      $('sentTo').textContent = email;
+      $('s1').classList.add('hide'); $('s2').classList.remove('hide');
+      startResendTimer();
+      setTimeout(function () { $('code').focus(); }, 50);
+      track(again ? 'start_code_resent' : 'start_code_sent');
+    });
+  }
+  $('s1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('e1').textContent = 'Please enter a valid email address.'; return; }
+    if (!$('consent').checked) { $('e1').textContent = 'Please tick the box to confirm you are a parent or guardian.'; return; }
+    var b = $('send'); b.disabled = true; b.textContent = 'Sending…';
+    track('start_email_submit');
+    sendCode(false).catch(function (err) { $('e1').textContent = err.message; track('start_error', { step: 'send' }); })
+      .then(function () { b.disabled = false; b.textContent = 'Email me a code'; });
+  });
+  $('code').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    if (this.value.length === 6) $('s2').requestSubmit ? $('s2').requestSubmit() : $('verify').click();
+  });
+  var verifying = false;
+  $('s2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (verifying) return;
+    var code = $('code').value.trim();
+    if (code.length !== 6) { $('e2').textContent = 'Enter the 6-digit code from the email.'; return; }
+    verifying = true;
+    var b = $('verify'); b.disabled = true; b.textContent = 'Checking…';
+    call('/auth/verify', { email: email, code: code, consent: true, anonId: anon }).then(function (r) {
+      // Hand the sign-in to the game (same storage the game reads).
+      setPref('brainy_rocket_session', r.token);
+      setPref('brainy_rocket_account_email', r.user.email);
+      setPref('brainy_rocket_guest', false);
+      track('start_verified', { new_account: !!r.isNew });
+      $('s2').classList.add('hide'); $('s3').classList.remove('hide');
+    }).catch(function (err) {
+      $('e2').textContent = err.message; $('code').value = ''; track('start_error', { step: 'verify' });
+    }).then(function () { verifying = false; b.disabled = false; b.textContent = 'Confirm'; });
+  });
+  $('resend').addEventListener('click', function () {
+    sendCode(true).catch(function (err) { $('e2').textContent = err.message; });
+  });
+  $('change').addEventListener('click', function () {
+    $('s2').classList.add('hide'); $('s1').classList.remove('hide'); $('email').focus();
+  });
+  $('play').addEventListener('click', function () {
+    track('start_play');
+    var qs = new URLSearchParams(utm); qs.set('from', 'start');
+    location.href = '/play/?' + qs.toString();
+  });
+})();
+</script>
+<script src="/br.js" defer></script>
+</body>
+</html>
