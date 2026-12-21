@@ -43,6 +43,15 @@
   .foot a{color:#8F97D9}
   .big{font-size:44px;text-align:center;margin:4px 0}
 </style>
+<!-- Meta Pixel (Brainy Rocket dataset). Only on this sign-up page for parents; never inside the kids' game. -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1162990406735992');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1162990406735992&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 <main>
@@ -179,6 +188,7 @@
       startResendTimer();
       setTimeout(function () { $('code').focus(); }, 50);
       track(again ? 'start_code_resent' : 'start_code_sent');
+      if (!again && window.fbq) fbq('track', 'Lead');
     });
   }
   $('s1').addEventListener('submit', function (e) {
@@ -209,6 +219,7 @@
       setPref('brainy_rocket_account_email', r.user.email);
       setPref('brainy_rocket_guest', false);
       track('start_verified', { new_account: !!r.isNew });
+      if (window.fbq) fbq('track', 'CompleteRegistration', { content_name: 'parent_account' });
       $('s2').classList.add('hide'); $('s3').classList.remove('hide');
     }).catch(function (err) {
       $('e2').textContent = err.message; $('code').value = ''; track('start_error', { step: 'verify' });
