@@ -31,7 +31,9 @@
       font: 700 18px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .35s; z-index: 10; }
     #splash img { width: 120px; height: 120px; border-radius: 28px; animation: bob 1.6s ease-in-out infinite; box-shadow: 0 10px 30px #0008; }
     #splash .bar { width: 180px; height: 10px; border-radius: 6px; background: #ffffff22; overflow: hidden; }
-    #splash .bar i { display: block; height: 100%; width: 40%; border-radius: 6px; background: #FFC93C; animation: slide 1.1s ease-in-out infinite; }
+    #splash .bar { width: 220px; height: 12px; }
+    #splash .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: #FFC93C; transition: width .25s ease-out; }
+    #splash .pct { font-size: 30px; color: #FFC93C; font-variant-numeric: tabular-nums; margin-top: -6px; }
     #splash small { color: #C3C9FF; font-weight: 500; font-size: 14px; }
     @keyframes bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
@@ -41,20 +43,95 @@
 <body>
   <div id="splash" role="status" aria-live="polite">
     <img src="icons/Icon-192.png" alt="">
-    <div>Getting the rocket ready…</div>
-    <div class="bar"><i></i></div>
-    <small>First visit takes a few seconds</small>
+    <div id="sp-title">Getting the rocket ready…</div>
+    <div class="bar"><i id="sp-bar"></i></div>
+    <div class="pct" id="sp-pct">0%</div>
+    <small id="sp-eta">Loading the game…</small>
   </div>
   <noscript><h1>Brainy Rocket – a free online learning game for kids</h1><p>Maths games, spelling games, logic puzzles, a science quiz and a GK quiz for children aged 8 to 11. <a href="/">Learn more</a>.</p>Brainy Rocket needs JavaScript turned on to play.</noscript>
   <script>
+  // Loading percentage. Counts the bytes of the three big downloads as they arrive: the game code
+  // (main.dart.js), the graphics engine (canvaskit.wasm) and the first screens' pictures. Byte totals
+  // are written in at build time (tool/splash_sizes.py). Downloads fill 0-95%, starting up 95-100%.
+  (function () {
+    var SIZE = { main: 3002516, ck: 7315452, ckChromium: 5463539 };
+    var IMGS = [["bg_home", 19874], ["bolt_wave", 61002], ["rocket_classic", 21748], ["icon_lock", 6532], ["icon_star_on", 9406], ["icon_gem", 7878], ["icon_flame", 7076], ["icon_trophy", 9782], ["icon_sound_on", 10586], ["planet_numbers", 50594], ["planet_words", 37380], ["planet_logic", 36728], ["planet_science", 48092], ["planet_earth", 43126]];
+    var FONTS = [["Baloo2-500.ttf", 59004], ["Baloo2-700.ttf", 58980], ["Baloo2-800.ttf", 58944]];
+    var bar = document.getElementById('sp-bar'), pct = document.getElementById('sp-pct'), eta = document.getElementById('sp-eta');
+    var got = {}, total = {}, t0 = Date.now(), shown = 0, finished = false;
+    var chromium = /Chrome\/|CriOS|Android/.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent);
+    total.main = SIZE.main; total.wasm = chromium ? SIZE.ckChromium : SIZE.ck; total.img = 0;
+    IMGS.forEach(function (i) { total.img += i[1]; });
+    total.font = 0; FONTS.forEach(function (f) { total.font += f[1]; });
+    function render() {
+      if (finished) return;
+      var g = 0, t = 0;
+      for (var k in total) { g += Math.min(got[k] || 0, total[k]); t += total[k]; }
+      var p = t ? Math.floor(95 * g / t) : 0;
+      if (p > shown) shown = p;
+      bar.style.width = shown + '%'; pct.textContent = shown + '%';
+      var secs = (Date.now() - t0) / 1000;
+      if (shown >= 95) eta.textContent = 'Starting the engines…';
+      else if (secs > 1.5 && g > 0) {
+        var left = Math.ceil((t - g) / (g / secs));
+        eta.textContent = left <= 1 ? 'Almost there…' : 'About ' + Math.min(left, 99) + ' seconds left';
+      }
+    }
+    function counted(response, key, size) {
+      if (!response.body || !window.TransformStream) { got[key] = size; render(); return response; }
+      var n = 0;
+      var ts = new TransformStream({ transform: function (chunk, c) { n += chunk.byteLength; got[key] = n; render(); c.enqueue(chunk); },
+                                     flush: function () { got[key] = Math.max(n, size); render(); } });
+      return new Response(response.body.pipeThrough(ts), { status: response.status, statusText: response.statusText, headers: response.headers });
+    }
+    // The engine is fetched by Flutter itself: count it on the way through.
+    var realFetch = window.fetch;
+    window.fetch = function (input) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var p = realFetch.apply(this, arguments);
+      if (/canvaskit\.wasm/.test(url)) {
+        total.wasm = /\/chromium\//.test(url) ? SIZE.ckChromium : SIZE.ck;
+        return p.then(function (r) { return counted(r, 'wasm', total.wasm); });
+      }
+      return p;
+    };
+    // The game code: read it once here (the game's own request then comes from the browser cache).
+    function drain(url, key, size) {
+      return realFetch(url).then(function (r) {
+        var rd = counted(r, key, size).body;
+        if (!rd) return;
+        var reader = rd.getReader();
+        return (function pump() { return reader.read().then(function (x) { if (!x.done) return pump(); }); })();
+      }).catch(function () { got[key] = size; render(); });
+    }
+    // Start the game once its code is in the browser cache, so it is not downloaded twice.
+    function startGame() {
+      if (window.__brStarted) return; window.__brStarted = true;
+      var sc = document.createElement('script'); sc.src = 'flutter_bootstrap.js'; sc.async = true; document.body.appendChild(sc);
+    }
+    drain('main.dart.js', 'main', SIZE.main).then(startGame, startGame);
+    setTimeout(startGame, 20000); // never wait forever
+    // Fonts, fetched early so the game does not wait for them after it starts.
+    FONTS.forEach(function (f) {
+      realFetch('assets/assets/fonts/' + f[0]).then(function (r) { return r.arrayBuffer(); })
+        .catch(function () {}).then(function () { got.font = (got.font || 0) + f[1]; render(); });
+    });
+    // Pictures for the first screens, so they are ready when the game opens.
+    var imgDone = 0;
+    IMGS.forEach(function (i) {
+      realFetch('assets/assets/img/' + i[0] + '.webp').then(function (r) { return r.arrayBuffer(); })
+        .catch(function () {}).then(function () { imgDone += i[1]; got.img = imgDone; render(); });
+    });
+    var tick = setInterval(render, 500);
     window.addEventListener('flutter-first-frame', function () {
+      finished = true; clearInterval(tick);
+      bar.style.width = '100%'; pct.textContent = '100%'; eta.textContent = 'Ready!';
       var s = document.getElementById('splash');
       if (!s) return;
-      s.style.opacity = '0';
-      setTimeout(function () { s.remove(); }, 400);
+      setTimeout(function () { s.style.opacity = '0'; setTimeout(function () { s.remove(); }, 400); }, 150);
     });
+  })();
   </script>
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
-  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
