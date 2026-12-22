@@ -59,13 +59,264 @@ fbq('track', 'PageView');
     <img src="bolt_wave.webp" alt="Bolt the robot" width="74" height="86">
     <div>
       <h1>The learning game kids beg to play</h1>
-      <p class="sub">Maths, English, science and GK as a space adventure, for ages 8–11.</p>
+      <p class="sub">Maths, English, science and GK as a space adventure, for ages 8–11. Try a quick round below!</p>
     </div>
   </div>
   <div class="pills"><span>✓ Free to start</span><span>✓ No ads</span><span>✓ No chat</span><span>✓ 5 planets, 50 levels</span></div>
 
+  <!-- Step 0: a 3-question taste of the game -->
+  <section id="mgwrap" style="margin-top:14px">
+<!-- Brainy Rocket mini-game: a 3-question taste of the real game. Used on /start and as a playable ad. -->
+<style>
+  #mg{position:relative;width:100%;height:min(calc(100vh - 20px),640px);height:min(calc(100svh - 20px),640px);min-height:430px;border-radius:20px;overflow:hidden;
+      background:#0B0F3A url('/play/assets/assets/img/bg_game.webp') center/cover;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+      box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  #mg canvas{position:absolute;inset:0;width:100%;height:100%}
+  #mg .hud{position:absolute;left:0;right:0;top:0;padding:12px 14px 0;pointer-events:none;text-align:center}
+  #mg .dots{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+  #mg .dots i{width:30px;height:7px;border-radius:4px;background:rgba(255,255,255,.25)}
+  #mg .dots i.on{background:#FFC93C}
+  #mg .dots i.ok{background:#7CE0A5}
+  #mg .dots i.no{background:#FF8A8A}
+  #mg .q{display:inline-block;background:rgba(11,15,58,.82);border:2px solid #2E3790;border-radius:16px;padding:9px 16px;
+         font:800 21px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;max-width:92%}
+  #mg .q small{display:block;font-size:12px;font-weight:700;color:#C3C9FF;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  #mg .say{position:absolute;left:12px;bottom:12px;display:flex;align-items:flex-end;gap:6px;pointer-events:none;opacity:0;transition:opacity .25s}
+  #mg .say img{width:64px;height:75px}
+  #mg .say span{background:#fff;color:#0B0F3A;border-radius:14px 14px 14px 4px;padding:7px 10px;font:700 14px/1.3 system-ui,sans-serif;max-width:190px;margin-bottom:46px}
+  #mg .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+          padding:22px;background:rgba(11,15,58,.78);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #mg .ov.hide{display:none}
+  #mg #mg-intro{justify-content:flex-start;padding-top:26px}
+  @media (max-height:700px){#mg #mg-intro img.bolt{width:84px;height:98px}#mg #mg-intro{padding-top:14px}}
+  @media (max-height:600px){#mg #mg-intro img.bolt{display:none}}
+  #mg .ov h2{margin:6px 0;font-size:26px;line-height:1.15;color:#FFC93C}
+  #mg .ov p{margin:4px 0 0;font-size:15px;line-height:1.4;color:#E6E9FF;max-width:300px}
+  #mg .ov img.bolt{width:110px;height:128px}
+  #mg .ov .stars{font-size:38px;letter-spacing:4px;margin:4px 0}
+  #mg .btn{margin-top:16px;border:0;border-radius:14px;background:#FFC93C;color:#0B0F3A;font:800 19px system-ui,sans-serif;
+           padding:14px 22px;min-width:240px;cursor:pointer;box-shadow:0 4px 0 #C48F12}
+  #mg .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #C48F12}
+  #mg .lnk{margin-top:10px;background:none;border:0;color:#C3C9FF;text-decoration:underline;font:600 14px system-ui,sans-serif;cursor:pointer}
+  #mg .pulse{animation:mgp 1.2s ease-in-out infinite}
+  @keyframes mgp{50%{transform:scale(1.05)}}
+</style>
+<div id="mg" role="application" aria-label="Brainy Rocket mini game">
+  <canvas id="mg-c"></canvas>
+  <div class="hud"><div class="dots" id="mg-dots"><i></i><i></i><i></i></div><div class="q" id="mg-q" style="visibility:hidden"></div></div>
+  <div class="say" id="mg-say"><img id="mg-say-img" alt=""><span id="mg-say-t"></span></div>
+  <div class="ov" id="mg-intro">
+    <img class="bolt" src="/play/assets/assets/img/bolt_wave.webp" alt="Bolt the robot">
+    <h2>Can you beat the rocket?</h2>
+    <p>Tap the asteroid with the right answer to blast it. 3 quick questions!</p>
+    <button class="btn pulse" id="mg-go" type="button">Play now</button>
+  </div>
+  <div class="ov hide" id="mg-end">
+    <img class="bolt" id="mg-end-bolt" src="/play/assets/assets/img/bolt_cheer.webp" alt="">
+    <div class="stars" id="mg-stars"></div>
+    <h2 id="mg-end-h"></h2>
+    <p>That was 3 of 500+ questions. Your child can explore 5 planets and 50 levels: maths, English, science and GK. No ads, no chat.</p>
+    <button class="btn pulse" id="mg-cta" type="button">Create free account &amp; keep playing</button>
+    <button class="lnk" id="mg-again" type="button">Play again</button>
+  </div>
+</div>
+<script>
+(function () {
+  var MODE = 'site'; // 'site' or 'playable'
+  var IMG = { rocket: '/play/assets/assets/img/rocket_classic.webp', think: '/play/assets/assets/img/bolt_think.webp', oops: '/play/assets/assets/img/bolt_oops.webp', cheer: '/play/assets/assets/img/bolt_cheer.webp', party: '/play/assets/assets/img/bolt_party.webp', thumbs: '/play/assets/assets/img/bolt_thumbs.webp' };
+  var SFX = { right: '/play/assets/assets/sfx/right.ogg', wrong: '/play/assets/assets/sfx/wrong.ogg', boom: '/play/assets/assets/sfx/boom.ogg', zap: '/play/assets/assets/sfx/zap.ogg', fanfare: '/play/assets/assets/sfx/fanfare.ogg' };
+  var SETS = [
+    [ { s: 'Maths', q: '7 + 5 = ?', a: '12', w: ['11', '13'] }, { s: 'Spelling', q: 'Which is spelled right?', a: 'friend', w: ['freind', 'frend'] }, { s: 'Science', q: 'Which is the Red Planet?', a: 'Mars', w: ['Venus', 'Earth'] } ],
+    [ { s: 'Maths', q: '6 × 4 = ?', a: '24', w: ['20', '28'] }, { s: 'English', q: 'Opposite of "hot"?', a: 'cold', w: ['warm', 'big'] }, { s: 'GK', q: 'Capital of India?', a: 'New Delhi', w: ['Mumbai', 'Kolkata'] } ],
+    [ { s: 'Maths', q: '15 − 8 = ?', a: '7', w: ['6', '8'] }, { s: 'Science', q: 'Plants make food using…', a: 'sunlight', w: ['moonlight', 'sand'] }, { s: 'Patterns', q: '2, 4, 6, 8, ?', a: '10', w: ['9', '12'] } ]
+  ];
+  var root = document.getElementById('mg'), cv = document.getElementById('mg-c'), cx = cv.getContext('2d');
+  var $ = function (id) { return document.getElementById(id); };
+  function emit(name, props) { try { root.dispatchEvent(new CustomEvent('mg:' + name, { bubbles: true, detail: props || {} })); } catch (e) {} }
+
+  // ---- images and sound ----
+  var imgs = {};
+  Object.keys(IMG).forEach(function (k) { var im = new Image(); im.src = IMG[k]; imgs[k] = im; });
+  var sounds = {}, soundOn = true;
+  function play(n) {
+    if (!soundOn) return;
+    try { var a = sounds[n] || (sounds[n] = new Audio(SFX[n])); a.currentTime = 0; a.volume = 0.6; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+
+  // ---- canvas sizing ----
+  var W = 0, H = 0, DPR = 1;
+  function resize() {
+    var r = root.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  // ---- asteroid drawing (same shape and colours as the game) ----
+  var rockPath = (function () {
+    var p = new Path2D();
+    p.moveTo(50, 4); p.bezierCurveTo(66, 3, 80, 9, 89, 22); p.bezierCurveTo(97, 34, 98, 48, 95, 61); p.bezierCurveTo(92, 76, 82, 89, 67, 95);
+    p.bezierCurveTo(53, 99, 37, 98, 25, 91); p.bezierCurveTo(12, 83, 4, 69, 4, 54); p.bezierCurveTo(3, 39, 9, 24, 21, 14); p.bezierCurveTo(29, 7, 39, 4, 50, 4); p.closePath();
+    return p;
+  })();
+  function drawRock(x, y, size, spin, gold, label, alpha) {
+    cx.save(); cx.globalAlpha = alpha; cx.translate(x, y);
+    cx.save(); cx.rotate(spin); cx.translate(-size / 2, -size / 2); cx.scale(size / 100, size / 100);
+    if (gold) { cx.shadowColor = 'rgba(255,213,79,.9)'; cx.shadowBlur = 22; }
+    var g = cx.createRadialGradient(35, 30, 4, 45, 45, 75);
+    var c = gold ? ['#FFE9A0', '#FFC23C', '#D9861A'] : ['#B9A8E0', '#7A68A8', '#43386E'];
+    g.addColorStop(0, c[0]); g.addColorStop(0.55, c[1]); g.addColorStop(1, c[2]);
+    cx.fillStyle = g; cx.fill(rockPath); cx.shadowBlur = 0;
+    cx.fillStyle = 'rgba(0,0,0,.2)';
+    [[28, 62, 9, 7], [72, 30, 7, 6], [70, 74, 11, 8], [45, 84, 5, 4]].forEach(function (e) { cx.beginPath(); cx.ellipse(e[0], e[1], e[2], e[3], 0, 0, 7); cx.fill(); });
+    cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 5; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(22, 26); cx.bezierCurveTo(30, 15, 42, 11, 54, 11); cx.stroke();
+    cx.strokeStyle = '#141A4A'; cx.lineWidth = 5; cx.stroke(rockPath);
+    cx.restore();
+    var fs = Math.min(size * 0.3, (size * 1.5) / Math.max(2, label.length));
+    cx.font = '800 ' + fs + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.lineJoin = 'round'; cx.lineWidth = Math.max(3, fs * 0.22); cx.strokeStyle = '#141A4A'; cx.strokeText(label, 0, 2);
+    cx.fillStyle = '#fff'; cx.fillText(label, 0, 2);
+    cx.restore();
+  }
+
+  // ---- game state ----
+  var set, qi = -1, rocks = [], parts = [], laser, rocket, score, phase = 'intro', results, t0, lastT = 0, qStart, resolveAt;
+  var stars = []; for (var i = 0; i < 40; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, tw: Math.random() * 6 });
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function say(img, text, ms) {
+    $('mg-say-img').src = IMG[img]; $('mg-say-t').textContent = text; $('mg-say').style.opacity = 1;
+    clearTimeout(say.t); say.t = setTimeout(function () { $('mg-say').style.opacity = 0; }, ms || 1600);
+  }
+
+  function start() {
+    set = SETS[Math.floor(Math.random() * SETS.length)]; qi = -1; score = 0; results = [];
+    rocket = { x: W / 2, tx: W / 2 }; parts = []; laser = null;
+    [].forEach.call($('mg-dots').children, function (d) { d.className = ''; });
+    $('mg-intro').classList.add('hide'); $('mg-end').classList.add('hide');
+    phase = 'play'; t0 = performance.now(); emit('start');
+    next();
+  }
+  function next() {
+    qi++;
+    if (qi >= set.length) return finish();
+    var Q = set[qi];
+    $('mg-q').innerHTML = '<small>' + Q.s + '</small>' + Q.q.replace(/</g, '&lt;'); $('mg-q').style.visibility = 'visible';
+    $('mg-dots').children[qi].className = 'on';
+    var labels = shuffle([Q.a].concat(Q.w));
+    var size = Math.min(W / 3.9, 112), lanes = [W * 0.19, W * 0.5, W * 0.81];
+    var qb = $('mg-q').getBoundingClientRect(), top = qb.bottom - root.getBoundingClientRect().top + size * 0.55;
+    var offs = shuffle([0, size * 0.35, size * 0.7]);
+    rocks = labels.map(function (l, i) {
+      return { label: l, right: l === Q.a, x: lanes[i], y: top + offs[i], size: size, vy: H / (10 + Math.random() * 1.5), spin: 0, vs: (Math.random() - 0.5) * 1.2, alive: true, alpha: 0, fade: true, gold: false };
+    });
+    qStart = performance.now(); resolveAt = 0; phase = 'play';
+  }
+  function resolve(tapped) {
+    if (phase !== 'play') return;
+    phase = 'resolve';
+    var right = rocks.filter(function (r) { return r.right; })[0];
+    var ok = tapped && tapped.right;
+    results.push(ok);
+    $('mg-dots').children[qi].className = ok ? 'ok' : 'no';
+    if (tapped) { rocket.tx = tapped.x; laser = { x: tapped.x, y: tapped.y, t: 1 }; play('zap'); }
+    if (ok) {
+      score++; tapped.alive = false; boom(tapped.x, tapped.y, '#FFC93C'); play('right'); setTimeout(function () { play('boom'); }, 60);
+      say(score === 1 ? 'thumbs' : 'cheer', ['Boom! Nice one!', 'Super blast!', 'You\'re a star!'][qi], 1300);
+    } else {
+      right.gold = true; play('wrong');
+      rocks.forEach(function (r) { r.fade = false; if (!r.right) r.alpha = 0.35; else r.alpha = 1; });
+      say('oops', 'No game over! The answer is ' + right.label + '.', 1900);
+    }
+    emit('answer', { q: qi + 1, correct: !!ok, missed: !tapped });
+    resolveAt = performance.now() + (ok ? 1000 : 1900);
+  }
+  function finish() {
+    phase = 'end'; $('mg-q').style.visibility = 'hidden';
+    var n = score;
+    $('mg-stars').textContent = ['☆☆☆', '★☆☆', '★★☆', '★★★'][n];
+    $('mg-end-h').textContent = n === 3 ? 'Perfect! 3 out of 3!' : n === 2 ? 'Great! 2 out of 3!' : n === 1 ? 'Nice try! 1 out of 3' : 'Good try! Every wrong answer teaches something.';
+    $('mg-end-bolt').src = IMG[n >= 2 ? 'party' : 'cheer'];
+    $('mg-end').classList.remove('hide');
+    if (n >= 2) play('fanfare');
+    emit('end', { score: n, secs: Math.round((performance.now() - t0) / 1000) });
+  }
+  function boom(x, y, col) {
+    for (var i = 0; i < 26; i++) { var a = Math.random() * 6.28, s = 80 + Math.random() * 220; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.7 + Math.random() * 0.4, col: i % 3 ? col : '#fff', r: 2 + Math.random() * 4 }); }
+    parts.push({ ring: true, x: x, y: y, life: 0.45, r: 10 });
+  }
+
+  // ---- input ----
+  function tap(ev) {
+    if (phase !== 'play') return;
+    var r = root.getBoundingClientRect(), p = ev.touches ? ev.touches[0] : ev;
+    var x = p.clientX - r.left, y = p.clientY - r.top, best = null, bd = 1e9;
+    rocks.forEach(function (k) { if (!k.alive) return; var d = Math.hypot(k.x - x, k.y - y); if (d < k.size * 0.75 && d < bd) { bd = d; best = k; } });
+    if (best) { ev.preventDefault && ev.preventDefault(); resolve(best); }
+  }
+  root.addEventListener('pointerdown', tap);
+
+  // ---- loop ----
+  function frame(now) {
+    var dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+    // twinkling stars
+    stars.forEach(function (s) { cx.globalAlpha = 0.35 + 0.35 * Math.sin(now / 600 + s.tw); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r, 0, 7); cx.fill(); });
+    cx.globalAlpha = 1;
+    if (rocks && phase !== 'intro' && phase !== 'end') {
+      rocks.forEach(function (k) {
+        if (!k.alive) return;
+        if (phase === 'play') { k.y += k.vy * dt; }
+        if (k.fade) { k.alpha = Math.min(1, k.alpha + dt * 4); if (k.alpha >= 1) k.fade = false; }
+        k.spin += k.vs * dt;
+        drawRock(k.x, k.y, k.size, k.spin, k.gold, k.label, k.alpha);
+      });
+      // an answer that reaches the rocket's height counts as missed: show the right one
+      if (phase === 'play' && rocks.some(function (k) { return k.alive && k.y > H - 170; })) resolve(null);
+      if (phase === 'resolve' && now > resolveAt) next();
+    }
+    // rocket
+    if (rocket && phase !== 'intro') {
+      rocket.x += (rocket.tx - rocket.x) * Math.min(1, dt * 8);
+      var rw = Math.min(96, W * 0.22), im = imgs.rocket, ry = H - rw * 1.25 - 14 + Math.sin(now / 300) * 4;
+      if (laser && laser.t > 0) {
+        cx.strokeStyle = 'rgba(124,224,165,' + (0.6 * laser.t) + ')'; cx.lineWidth = 14; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(rocket.x, ry + 6); cx.lineTo(laser.x, laser.y); cx.stroke();
+        cx.strokeStyle = 'rgba(255,255,255,' + laser.t + ')'; cx.lineWidth = 4; cx.stroke();
+        laser.t -= dt * 3;
+      }
+      if (im.complete && im.naturalWidth) cx.drawImage(im, rocket.x - rw / 2, ry, rw, rw * im.naturalHeight / im.naturalWidth);
+    }
+    // particles
+    parts = parts.filter(function (p) {
+      p.life -= dt; if (p.life <= 0) return false;
+      if (p.ring) { p.r += dt * 420; cx.strokeStyle = 'rgba(255,255,255,' + p.life * 1.6 + ')'; cx.lineWidth = 4; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.stroke(); return true; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt;
+      cx.globalAlpha = Math.min(1, p.life * 2); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); cx.globalAlpha = 1;
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function focusGame() { try { root.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  $('mg-go').addEventListener('click', function () { focusGame(); resize(); start(); });
+  $('mg-again').addEventListener('click', function () { emit('again'); resize(); start(); });
+  $('mg-cta').addEventListener('click', function () {
+    emit('cta', { score: score });
+    if (MODE === 'playable' && window.FbPlayableAd) window.FbPlayableAd.onCTAClick();
+  });
+  window.BrainyMini = { start: start, state: function () {
+    return { phase: phase, qi: qi, score: score, rocks: (rocks || []).map(function (r) { return { x: r.x, y: r.y, right: r.right, alive: r.alive, label: r.label }; }) };
+  } };
+})();
+</script>
+
+    <p style="text-align:center;margin:10px 0 0"><button class="link" id="skip" type="button">Skip and create your free account</button></p>
+  </section>
+
   <!-- Step 1: email -->
-  <form class="card" id="s1" novalidate>
+  <form class="card hide" id="s1" novalidate>
     <h2>Create your free parent account</h2>
     <p>Takes 30 seconds. It keeps your child's progress safe and sends you a weekly report.</p>
     <label class="f" for="email">Parent's email</label>
@@ -103,7 +354,7 @@ fbq('track', 'PageView');
 (function () {
   var API = 'https://brainy-rocket-api.brainyrocket.workers.dev';
   var ENGINE = 'https://www.gstatic.com/flutter-canvaskit/243fd893673d44defeb76ee3f6d310a5f386b419/';
-  var SIZE = { main: 3002516, ck: 7315452, ckChromium: 5463539 };
+  var SIZE = { main: 3013889, ck: 7315452, ckChromium: 5463539 };
   var FILES = [["assets/assets/img/bg_home.webp", 19874], ["assets/assets/img/bolt_wave.webp", 61002], ["assets/assets/img/rocket_classic.webp", 21748], ["assets/assets/img/icon_lock.webp", 6532], ["assets/assets/img/icon_star_on.webp", 9406], ["assets/assets/img/icon_gem.webp", 7878], ["assets/assets/img/icon_flame.webp", 7076], ["assets/assets/img/icon_trophy.webp", 9782], ["assets/assets/img/icon_sound_on.webp", 10586], ["assets/assets/img/planet_numbers.webp", 50594], ["assets/assets/img/planet_words.webp", 37380], ["assets/assets/img/planet_logic.webp", 36728], ["assets/assets/img/planet_science.webp", 48092], ["assets/assets/img/planet_earth.webp", 43126], ["assets/assets/fonts/Baloo2-500.ttf", 59004], ["assets/assets/fonts/Baloo2-700.ttf", 58980], ["assets/assets/fonts/Baloo2-800.ttf", 58944]]; // [path under /play/, bytes]: fonts and first pictures
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
@@ -130,8 +381,24 @@ fbq('track', 'PageView');
   try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
   track('start_view', { ref_host: ref || undefined, mobile: /Mobi|Android/i.test(navigator.userAgent) });
 
+  // ---- the mini-game in front of the sign-up form ----
+  function showSignup(via) {
+    $('mgwrap').classList.add('hide'); $('s1').classList.remove('hide');
+    track('mini_to_signup', { via: via });
+    setTimeout(function () { $('s1').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('email').focus({ preventScroll: true }); }, 50);
+  }
+  var mg = document.getElementById('mg');
+  if (mg) {
+    mg.addEventListener('mg:start', function () { track('mini_start'); });
+    mg.addEventListener('mg:answer', function (e) { track('mini_answer', e.detail); });
+    mg.addEventListener('mg:end', function (e) { track('mini_end', e.detail); });
+    mg.addEventListener('mg:again', function () { track('mini_again'); });
+    mg.addEventListener('mg:cta', function (e) { showSignup('cta'); });
+  }
+  $('skip').addEventListener('click', function () { showSignup('skip'); });
+
   // Already signed in on this phone? Go straight to the game.
-  if (pref('brainy_rocket_session')) { $('s1').classList.add('hide'); $('s3').classList.remove('hide'); }
+  if (pref('brainy_rocket_session')) { $('mgwrap').classList.add('hide'); $('s1').classList.add('hide'); $('s3').classList.remove('hide'); }
 
   // ---- download the game in the background while the parent signs up ----
   var got = {}, total = {};
