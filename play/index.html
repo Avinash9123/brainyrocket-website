@@ -39,6 +39,32 @@
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
     noscript { color: #fff; font-family: system-ui, sans-serif; display: block; padding: 24px; text-align: center; }
   </style>
+  <script>
+    // "Add to home screen": keep Chrome's install event so the game can offer it at a good moment.
+    (function () {
+      var deferred = null, ua = navigator.userAgent || '';
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+      window.addEventListener('appinstalled', function () { deferred = null; });
+      window.brInstall = {
+        kind: function () {
+          if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return 'installed';
+          if (/FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) return /Android/i.test(ua) ? 'inapp_android' : 'inapp_ios';
+          if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+          if (deferred) return 'prompt';
+          if (/Android/i.test(ua)) return 'android_manual';
+          return 'none';
+        },
+        prompt: function () {
+          if (!deferred) return Promise.resolve('unavailable');
+          var e = deferred; deferred = null; e.prompt();
+          return e.userChoice.then(function (c) { return c.outcome; }, function () { return 'unavailable'; });
+        },
+        openChrome: function () {
+          location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+        }
+      };
+    })();
+  </script>
 </head>
 <body>
   <div id="splash" role="status" aria-live="polite">
@@ -54,7 +80,7 @@
   // (main.dart.js), the graphics engine (canvaskit.wasm) and the first screens' pictures. Byte totals
   // are written in at build time (tool/splash_sizes.py). Downloads fill 0-95%, starting up 95-100%.
   (function () {
-    var SIZE = { main: 3002516, ck: 7315452, ckChromium: 5463539 };
+    var SIZE = { main: 3013889, ck: 7315452, ckChromium: 5463539 };
     var IMGS = [["bg_home", 19874], ["bolt_wave", 61002], ["rocket_classic", 21748], ["icon_lock", 6532], ["icon_star_on", 9406], ["icon_gem", 7878], ["icon_flame", 7076], ["icon_trophy", 9782], ["icon_sound_on", 10586], ["planet_numbers", 50594], ["planet_words", 37380], ["planet_logic", 36728], ["planet_science", 48092], ["planet_earth", 43126]];
     var FONTS = [["Baloo2-500.ttf", 59004], ["Baloo2-700.ttf", 58980], ["Baloo2-800.ttf", 58944]];
     var bar = document.getElementById('sp-bar'), pct = document.getElementById('sp-pct'), eta = document.getElementById('sp-eta');
